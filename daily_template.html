@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN" data-view="{{view}}" data-theme="light" data-date="{{iso}}">
+<head>
+<meta charset="utf-8">
+<meta name="description" content="按北京时间汇总昨夜主睡眠、今日恢复和昨日活动。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>{{title}} · {{iso}}</title>
+<style>
+{{style}}
+main { width:min(100%,500px); margin:auto; padding:20px 16px 16px }
+header { padding:0 4px }
+header time { display:block; margin-bottom:4px; font-size:14px; font-weight:550 }
+.greeting { display:flex; gap:8px; align-items:center; font-size:15px; font-weight:530; color:var(--ink-2) }
+.buddy { width:56px; height:56px }
+.lead { margin:16px 4px }
+.insight { font-size:20px; letter-spacing:-.02em }
+.advice { font-size:16px; line-height:1.5 }
+.surface { padding:16px 20px 20px; --curve:22px; border-radius:var(--curve) }
+.surface+.surface { margin-top:12px }
+.surface h2 { font-size:18px }
+.score { color:var(--muted); font-size:14px; font-weight:500 }
+.score b { font-size:18px; color:var(--ink); margin-left:4px }
+.sleep-main { margin:12px 0; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap }
+.duration { font-size:clamp(39px,11.6vw,55px) }
+.duration.long { font-size:clamp(33px,10vw,47px) }
+.stages { font-size:14px; display:grid; gap:8px; color:var(--muted); min-width:116px }
+.stages>span { display:flex; justify-content:space-between; align-items:baseline; gap:8px }
+.stages b { color:var(--ink); white-space:nowrap; font-size:14px; font-weight:590 }
+.history { border-top:1px solid var(--line); padding-top:12px }
+.bars { height:122px; margin:0 -4px 24px }
+.bars .bar i { width:47% }
+.recovery { padding-bottom:4px }
+.metrics { margin-top:8px }
+.metric { grid-template-columns:minmax(116px,1fr) 20% minmax(72px,.8fr) minmax(54px,auto); min-height:56px; gap:4px }
+.metric-name { font-size:14px; gap:4px }
+.metric b { text-align:right; font-size:23px }
+.metric small { font-size:13px; margin-left:4px }
+.metric .diff { font-size:13px; text-align:right }
+.metric .pending { font-size:14px }
+.metric .spark { stroke-width:3.2 }
+.measurements { display:grid; grid-template-columns:1.16fr 1fr .7fr; margin-top:16px; gap:8px }
+.reading { color:var(--muted); font-size:14px }
+.reading b { display:block; margin:4px 0; font-size:clamp(21px,6.4vw,30px); line-height:1.3; color:var(--ink) }
+.reading .pending { display:inline-block; font-size:16px; line-height:1.92 }
+footer { padding:16px 4px 0; line-height:1.5; text-wrap:pretty }
+@media(max-width:390px) {
+  main { padding:20px 12px 16px }
+  .surface { padding:16px }
+  .recovery { padding-bottom:4px }
+  .metric { grid-template-columns:113px minmax(0,1fr) 72px 52px }
+  .metric b { font-size:21px }
+  .stages { min-width:104px; font-size:13px }
+  .stages b { font-size:13px }
+  .reading small { margin-left:4px; font-size:13px }
+}
+@media(max-width:349px) {
+  .surface { padding:16px 12px }
+  .recovery { padding-bottom:4px }
+  header time { font-size:13px }
+  h1 { font-size:28px }
+  .insight { font-size:18px }
+  .advice { font-size:15px }
+  .buddy { width:44px; height:44px }
+  .greeting { gap:4px; font-size:14px }
+  .caption,.metric-name { font-size:13px }
+  .metric { grid-template-columns:1fr 84px 60px }
+  .metric .spark,.metric .no-series { display:none }
+  .measurements { gap:4px }
+  .reading .diff { font-size:13px }
+  .reading b { font-size:19px }
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="row">
+    <div><time datetime="{{iso}}">{{date}}</time><h1>{{title}}</h1></div>
+    <div class="greeting">{{greet}}<span class="buddy">{{dog}}</span></div>
+  </header>
+  <div class="daily-panel">
+    <div class="lead"><p class="insight">{{insight}}</p><p class="advice">{{tip}}</p></div>
+    <section class="surface lilac">
+      <div class="row"><h2>{{icon_bed}}昨夜睡眠</h2><span class="score">{{score}}</span></div>
+      <div class="sleep-main"><div>{{sleep}}{{sleep_note}}</div><div class="stages">{{deep}}{{rem}}</div></div>
+      <div class="history">
+        <div class="row caption"><span>近 7 晚主睡眠</span>{{sleep_ref}}</div>
+        {{sleep_bars}}
+      </div>
+    </section>
+    <section class="surface mint recovery">
+      <div class="row"><h2>{{icon_pulse}}今日恢复</h2><span class="caption">近 7 天 · 较基线</span></div>
+      <div class="metrics">{{metrics}}</div>
+    </section>
+    <section class="surface gold">
+      <div class="row"><h2>{{icon_walk}}昨日活动</h2><span class="caption">{{yesterday}}</span></div>
+      <div class="measurements">{{activity}}</div>
+    </section>
+  </div>
+  <footer>北京时间　基线取各项此前 28 天的个人中位数</footer>
+</main>
+</body>
+</html>

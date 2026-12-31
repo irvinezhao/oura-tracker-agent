@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-view="__VIEW__">
+<head>
+<meta charset="utf-8">
+<meta name="description" content="Oura 每日睡眠、恢复和活动的本机趋势。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__LABEL__</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src __SCRIPTS__; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<script>/*__CHART__*/</script>
+<style>
+{{style}}
+button,a { font:inherit; color:inherit; border:0; padding:0; background:none; text-decoration:none; cursor:pointer; -webkit-tap-highlight-color:transparent }
+button { transition:background-color .16s ease,color .16s ease,opacity .16s ease }
+button:disabled { cursor:default; opacity:.42 }
+[hidden] { display:none!important }
+.app { width:min(92%,1376px); margin:auto }
+header { padding:28px 4px 0 }
+header time { font-size:15px; font-weight:550 }
+h1 { margin-top:4px; font-size:36px }
+.toolbar,.back { background:var(--surface); box-shadow:var(--lift); border:1px solid var(--edge); border-radius:32px }
+.toolbar { display:flex; align-items:center; padding:4px; gap:4px }
+.toolbar a,.toolbar button,.back { display:flex; align-items:center; justify-content:center; gap:8px; font-size:15px; font-weight:530 }
+.toolbar a,.toolbar button { border-radius:22px; padding:0 16px; height:40px }
+.toolbar .symbol { width:19px; height:19px; stroke-width:1.9 }
+.toolbar a:hover,.toolbar button:hover,.back:hover,.seg button:hover:not([aria-pressed="true"]) { background:var(--control) }
+.toolbar #theme { padding:0; width:40px; color:var(--accent) }
+#theme .symbol { width:22px; height:22px }
+[data-theme="dark"] #theme .symbol { transform:rotate(180deg) }
+.welcome { display:flex; align-items:center; gap:16px; padding:20px 4px 24px }
+.buddy:hover { box-shadow:0 0 0 3px var(--line-2) }
+.buddy:is(:hover,:focus-visible) .pup-body { animation:lift .48s ease-in-out 2 alternate }
+@keyframes lift { to { transform:translateY(-1.5px) } }
+.insight { font-size:clamp(21px,1.7vw,26px); font-weight:640; letter-spacing:-.017em }
+.advice { font-size:16px }
+.board { display:grid; grid-template-columns:1.09fr 1fr 1fr; gap:20px }
+.surface { display:flex; flex-direction:column; --label:var(--ink); --tone:var(--accent) }
+.surface.lilac:not(.heat) { --label:var(--violet-text); --tone:var(--lilac) }
+.surface.mint { --label:var(--mint-text); --tone:var(--mint) }
+.surface.gold { --label:var(--orange-text); --tone:var(--gold) }
+.surface.heat { --tone:var(--lilac); --heat:var(--cal-purple) }
+.surface.heat.mint { --tone:var(--mint); --heat:var(--cal-mint) }
+.surface.heat.gold { --tone:var(--gold); --heat:var(--cal-gold) }
+.heat h2 { color:var(--ink) }
+h2,h2 button { font-size:19px }
+h2 .symbol { width:22px; height:22px }
+h2 .symbol.next,.clock .symbol.next { width:15px; height:15px; color:var(--muted) }
+h2 button:hover .symbol.next,.links button:hover .symbol,.clock:hover,.metric:hover .next,.month-nav button:not(:disabled):hover .next { color:var(--accent) }
+.sleep { grid-column:span 2 }
+.clock { display:flex; align-items:center; gap:8px; color:var(--muted); font-size:14px; font-weight:500; min-height:28px }
+.clock .symbol { width:16px; height:16px }
+.sleep-body,.activity-body { flex:1; display:grid; cursor:pointer }
+.sleep-body { grid-template-columns:minmax(218px,30%) 1fr; gap:36px; align-items:stretch; margin-top:16px }
+.night { display:flex; flex-direction:column; gap:16px; justify-content:space-between }
+.duration.long { font-size:44px }
+.stages { display:grid; gap:8px }
+.stages>span,.secondary>span { display:flex; align-items:center; justify-content:space-between; font-size:15px; color:var(--muted) }
+.stages>span::before { content:""; width:9px; height:9px; margin-right:8px; border-radius:50%; background:var(--st-deep) }
+.stages>span:nth-child(2)::before { background:var(--st-rem) }
+.stages>span:nth-child(3)::before { background:var(--st-light) }
+.stages>span:last-child::before { background:none; width:7px; height:7px; border:1px solid var(--muted) }
+.stages b { margin-left:auto; color:var(--ink); font-size:15px; font-weight:560 }
+.history { padding-left:32px; border-left:1px solid var(--line); min-width:0; display:flex; flex-direction:column }
+.history .bars { flex:1; min-height:136px }
+.sleep .bar i { width:54%; max-width:22px }
+.bar:hover i { background:var(--tone) }
+.rings { flex:1; display:flex; align-items:center; justify-content:space-between; gap:8px; margin:20px 0 }
+.ring { flex:1; font-size:14px; font-weight:500; text-align:center; white-space:nowrap; color:var(--ink-2) }
+.ring span { position:relative; display:grid; place-items:center; width:clamp(78px,6.5vw,100px); aspect-ratio:1; margin:0 auto 8px }
+.ring svg { width:100%; position:absolute; transform:rotate(-90deg); fill:none; stroke:color-mix(in srgb,var(--tone) 17%,var(--surface)); stroke-width:6px }
+.ring circle+circle { stroke:var(--tone); stroke-linecap:round }
+.ring b { font-size:clamp(26px,2.2vw,34px); font-weight:650; letter-spacing:-.04em; color:var(--ink) }
+.ring:hover { color:var(--label) }
+.links { padding-top:12px; margin-bottom:-4px; display:flex; gap:16px; border-top:1px solid var(--line) }
+.links button { display:flex; font-size:15px; align-items:center; gap:8px; flex:1; min-height:36px; justify-content:center; font-weight:500 }
+.links button+button { border-left:1px solid var(--line) }
+.links button .symbol:not(.next) { width:17px; height:17px; color:var(--accent) }
+.metrics { display:grid; flex:1; grid-template-rows:repeat(4,1fr); margin:12px 0 -8px }
+.metric { grid-template-columns:minmax(170px,.94fr) minmax(0,1fr) 16px; grid-template-rows:1fr 1fr; gap:4px 12px; padding:12px 0; min-height:78px }
+.metric:hover .metric-name { color:var(--label) }
+.metric-name { grid-area:1/1; font-size:15px; color:var(--ink-2); align-self:end }
+.metric b { grid-area:2/1; align-self:start; font-size:25px; width:fit-content; line-height:1.15 }
+.metric .diff { grid-area:2/1; align-self:center; justify-self:end; font-size:13px; color:var(--muted) }
+.metric .spark,.metric .no-series { grid-area:1/2/3/3; max-height:56px }
+.metric .next { grid-area:1/3/3/4 }
+.activity-body { grid-template-rows:auto 1fr auto; margin-top:16px; gap:16px }
+.step-total { display:flex; align-items:baseline; gap:12px; flex-wrap:wrap }
+.step-total b { font-size:42px; line-height:1.06; font-weight:650; letter-spacing:-.04em }
+.step-total small { font-size:17px }
+.step-trend { display:flex; flex-direction:column }
+.step-trend .bars { flex:1; min-height:112px; margin-bottom:24px }
+.secondary { display:flex; gap:12px; border-top:1px solid var(--line); padding-top:16px }
+.secondary>span { flex:1; flex-direction:column; align-items:flex-start; font-size:14px; gap:4px; white-space:nowrap }
+.secondary b { color:var(--ink); font-size:23px; letter-spacing:-.025em }
+.seg { display:flex; align-items:center; background:var(--surface-2); border-radius:13px; padding:4px }
+.seg button { flex:1; min-height:30px; padding:4px 12px; font-size:14px; font-weight:500; color:var(--ink-2); border-radius:10px; white-space:nowrap }
+.seg [aria-pressed="true"] { color:var(--ink); font-weight:620; background:var(--surface); box-shadow:var(--lift) }
+.month-nav,.levels { display:flex; align-items:center }
+.month-nav { gap:4px; margin-right:-8px }
+.month-nav b { font-size:14px; font-weight:540 }
+.month-nav button { width:28px; height:28px; border-radius:50%; display:grid; place-items:center }
+.month-nav .symbol { stroke-width:3; width:15px; height:15px; color:var(--ink-2) }
+#prev .symbol { transform:rotate(180deg) }
+#categories { margin:16px 0 }
+#dates { flex:1; display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:8px; font-size:13px; text-align:center; align-items:stretch; color:var(--muted); grid-template-rows:20px }
+#dates button { min-height:29px; font-size:14px; font-weight:500; border-radius:9px; color:var(--muted); background:var(--surface-2) }
+#dates [data-score] { background:color-mix(in srgb,var(--heat) var(--shade),var(--surface)); color:var(--ink) }
+#dates .strong { color:var(--surface); font-weight:650 }
+#dates [aria-current="date"] { text-decoration:underline; text-underline-offset:3px }
+#dates [aria-pressed="true"] { outline:2px solid var(--heat); outline-offset:1px }
+#dates button:not(:disabled):hover { outline:1.5px solid var(--ink); outline-offset:1px }
+#dates button:focus-visible { outline:3px solid var(--accent); outline-offset:2px }
+.cal-foot { margin-top:16px; gap:4px }
+#picked { font-size:14px; color:var(--ink-2) }
+#picked b { margin-left:8px; font-size:18px; color:var(--ink) }
+.levels { color:var(--muted); font-size:12px; gap:4px }
+.levels i { width:12px; height:10px; border-radius:3px; background:var(--heat); opacity:.13 }
+.levels i:nth-child(2) { opacity:.24 }
+.levels i:nth-child(3) { opacity:.37 }
+.levels i:nth-child(4) { opacity:.88 }
+.levels i:nth-child(5) { opacity:1 }
+footer { padding:20px 4px 24px; flex-wrap:wrap }
+body:has(.overlay.open) { overflow:hidden }
+.overlay { position:fixed; inset:0; z-index:2; display:none; place-items:center; padding:4vh 4vw; background:var(--veil) }
+.overlay.open { display:grid; animation:fade .16s ease-out }
+@keyframes fade { from { opacity:0 } }
+.sheet { background:var(--surface); border-radius:28px; width:min(1100px,100%); height:min(800px,100%); min-height:0; min-width:0; box-shadow:var(--sheet-shadow); display:flex; flex-direction:column; overflow:clip }
+.sheet-h { display:flex; align-items:center; gap:20px; padding:24px 28px; flex-wrap:wrap; border-bottom:1px solid var(--line) }
+.sheet-h .l { flex:1 }
+.sheet-h h2 { font-size:24px; font-weight:680; color:var(--ink) }
+#sh-sub { font-size:14px; color:var(--muted); margin-top:4px }
+.back { width:36px; height:36px; color:var(--ink-2) }
+.sheet-b { display:flex; flex-direction:column; min-height:0; flex:1; gap:24px; overflow:auto; padding:24px 28px }
+.sheet-b:focus-visible { outline-offset:-3px }
+.stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; flex-shrink:0 }
+.stats>div { min-width:0 }
+.stats span { display:block; color:var(--muted); font-size:14px }
+.stats b { display:block; margin-top:4px; font-weight:625; font-size:24px; letter-spacing:-.03em }
+.charts { display:grid; flex:1; min-height:260px; gap:20px }
+.cbox { position:relative; min-height:0; min-width:0; display:flex; flex-direction:column }
+.cbox h3 { font-size:15px; font-weight:600; margin-bottom:12px }
+.cv.unavailable { min-height:64px; display:grid; place-items:center }
+.cv { position:relative; min-height:180px; flex:1 }
+.legend { display:flex; align-items:center; gap:16px; flex-wrap:wrap; font-size:14px; color:var(--ink-2) }
+.legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:4px }
+.sheet[data-detail="scores"] .legend i { height:0; width:20px; border-top:2px solid var(--mint); border-radius:0; vertical-align:middle }
+.sheet[data-detail="scores"] .legend span:nth-child(2) i { border-top:2px dashed var(--lilac) }
+.sheet[data-detail="scores"] .legend span:nth-child(3) i { border-top:2px dotted var(--gold) }
+.note,.banner,.empty { font-size:14px; color:var(--muted); line-height:1.6 }
+.empty,.banner { padding:36px 0; text-align:center }
+.tbl { overflow:auto; min-height:156px; overscroll-behavior:contain }
+.tbl:focus-visible { outline-offset:-3px }
+table { width:100%; border-spacing:0; font-size:14px }
+td,th { white-space:nowrap; text-align:left; padding:12px; border-bottom:1px solid var(--line) }
+.num { text-align:right }
+th { position:sticky; top:0; z-index:1; color:var(--ink-2); background:var(--surface-2); font-weight:560 }
+td:first-child,th:first-child { position:sticky; left:0; background:var(--surface) }
+th:first-child { z-index:2; background:var(--surface-2) }
+tr:hover td { background:var(--surface-2) }
+.pill.good { color:var(--good) }
+.pill.bad { color:var(--bad) }
+details summary { cursor:pointer; color:var(--accent); font-size:14px; padding:12px 0 }
+@supports ((-webkit-backdrop-filter:blur(16px)) or (backdrop-filter:blur(16px))) {
+  .toolbar,.back,.seg [aria-pressed="true"] { -webkit-backdrop-filter:blur(18px) saturate(145%); backdrop-filter:blur(18px) saturate(145%); background:var(--glass) }
+}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active) {
+  .toolbar,.back,.seg [aria-pressed="true"] { -webkit-backdrop-filter:none; backdrop-filter:none; background:var(--surface); box-shadow:none; outline:1px solid var(--line-2) }
+  .toolbar :focus-visible,.seg button:focus-visible,.back:focus-visible { outline:3px solid var(--accent) }
+}
+@media(max-width:1240px) {
+  .app { width:95% }
+  .surface { padding:20px }
+  .board { gap:16px; grid-template-columns:1.08fr 1fr 1.06fr }
+  .sleep-body { gap:20px; grid-template-columns:minmax(195px,31%) 1fr }
+  .duration { font-size:48px }
+  .history { padding-left:20px }
+  .metric { gap:4px 8px; grid-template-columns:minmax(158px,1fr) minmax(0,1fr) 14px }
+  .secondary b { font-size:21px }
+  h2,h2 button { font-size:17px }
+  .month-nav { gap:0 }
+  .levels { gap:2px }
+  .links button { font-size:14px }
+  .links { gap:8px }
+  .caption { font-size:13px }
+}
+@media(max-width:1060px) {
+  .app { width:min(94%,920px) }
+  .board { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .scoring { grid-area:3/1 }
+  .heat { grid-area:3/2 }
+  .rings { flex-direction:column; margin:12px 0; gap:4px }
+  .ring { width:100%; text-align:left; display:flex; align-items:center; gap:16px; font-size:16px }
+  .ring span { width:68px; margin:0 }
+  .ring+.ring { border-top:1px solid var(--line) }
+  .sleep .bar span { font-size:12px }
+  .sheet-h { gap:12px; padding:20px }
+  .sheet-b { padding:20px }
+  .sheet-h .l { min-width:188px }
+  .sheet-h h2 { font-size:21px }
+  .stats b { font-size:21px }
+  .seg button { padding:4px 8px }
+}
+@media(max-width:780px) {
+  .app { width:min(94%,680px) }
+  header { padding-top:20px }
+  h1 { font-size:30px }
+  .toolbar a,.toolbar button { font-size:14px; padding:0 8px }
+  .board { display:flex; flex-direction:column }
+  .surface { padding:20px }
+  .rings { margin:16px 0; gap:8px; flex-direction:row }
+  .ring { display:block; font-size:14px; text-align:center }
+  .ring span { margin:0 auto 8px; width:76px }
+  .ring+.ring { border-top:0 }
+  .clock { font-size:13px; gap:4px }
+  .history { padding-left:16px }
+  .metric .spark { max-height:43px }
+  .sheet { border-radius:20px }
+  .sheet-h { padding:16px; gap:12px }
+  .sheet-b { padding:16px; gap:16px }
+  #range { order:3; flex-basis:100% }
+  .stats { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .sheet .charts[style] { grid-template-columns:1fr!important; grid-auto-rows:minmax(216px,1fr); min-height:456px }
+  .sheet .charts[style]:has(.unavailable) { grid-auto-rows:auto; min-height:360px }
+  #dates button { min-height:36px }
+}
+@media(max-width:620px) {
+  .app { width:calc(100% - 28px) }
+  header { padding:16px 0 0 }
+  header time { font-size:13px }
+  h1 { font-size:26px }
+  .toolbar { gap:0; padding:4px }
+  .toolbar a,.toolbar button { font-size:13px; padding:0 8px; height:36px; gap:4px }
+  .toolbar .symbol:not(.theme) { display:none }
+  .toolbar #theme { width:32px }
+  #theme .symbol { width:18px; height:18px }
+  .welcome { padding:16px 0 20px; gap:12px }
+  .buddy { width:52px; height:52px }
+  .insight { font-size:18px }
+  .advice { font-size:14px }
+  .surface { padding:16px }
+  .sleep-body { display:block; margin-top:12px }
+  .night { gap:12px }
+  .sleep .clock .clock { display:none }
+  .sleep h2 button { gap:4px }
+  .stages { display:grid; grid-template-columns:1fr 1fr; gap:8px 20px }
+  .stages>span,.stages b { font-size:14px }
+  .stages>span::before { width:7px; height:7px; margin-right:4px }
+  .stages>span:last-child::before { width:5px; height:5px }
+  .history { margin-top:16px; border-top:1px solid var(--line); border-left:0; padding:12px 0 0 }
+  .history .bars { min-height:112px; height:112px; flex:none; margin-bottom:24px }
+  .sleep .bar span { font-size:11px }
+  .step-total b { font-size:36px }
+  .month-nav button { width:36px; height:36px }
+  .back { width:32px; height:32px }
+  .legend,.note,th,td,#sh-sub { font-size:13px }
+  .overlay { padding:2vh 2vw }
+  .sheet-h .l { min-width:0 }
+  .sheet-h h2 { font-size:19px }
+  .stats b { font-size:18px }
+  #range button { font-size:13px; padding:4px }
+  footer { font-size:12px }
+}
+@media(max-width:380px) {
+  .app { width:calc(100% - 20px) }
+  .surface { padding:16px 12px }
+  .heading time { font-size:12px }
+  .toolbar a,.toolbar button { font-size:12px; padding:0 4px }
+  .welcome { gap:8px }
+  .buddy { width:44px; height:44px }
+  .insight { font-size:16px }
+  .sleep .row { flex-wrap:wrap }
+  .sleep .clock { font-size:12px }
+  .stages { gap:8px }
+  .stages>span,.stages b,.stages small,.caption { font-size:13px }
+  .stages>span::before { display:none }
+  .step-total { gap:8px }
+  .links button { gap:4px }
+  #dates { gap:4px }
+  .levels i { width:9px }
+  .month-nav button { width:28px }
+  #range button { font-size:12px; padding:4px 2px }
+  .sheet-b { padding:12px }
+  .sheet-h { padding:12px }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="row">
+    <div class="heading">
+      <time datetime="{{iso}}">{{date}}</time>
+      <h1>__LABEL__</h1>
+    </div>
+    <nav aria-label="看板工具" class="toolbar">
+      <a href="__WEEKLY__" title="查看本机周报">{{icon_week}}周报</a>
+      <button data-open="data">{{icon_data}}原始数据</button>
+      <button id="theme" aria-label="切换深色外观">{{icon_theme}}</button>
+    </nav>
+  </header>
+  <main id="board">
+    <div class="welcome">
+      <button class="buddy" data-open="energy" title="查看精力指数估算" aria-label="小狗，查看精力指数估算">{{dog}}</button>
+      <div>
+        <p class="insight">{{greet}}，{{insight}}</p>
+        <p class="advice">{{tip}}</p>
+      </div>
+    </div>
+    <div class="board">
+      <section class="surface sleep lilac">
+        <div class="row">
+          <h2><button data-open="sleep">{{icon_bed}}昨夜睡眠 {{icon_next}}</button></h2>
+          <button class="clock" data-open="clock">{{icon_clock}}上床 {{bedtime}}　起床 {{wake}}{{icon_next}}</button>
+        </div>
+        <div class="sleep-body" data-open="sleep">
+          <div class="night">
+            <div>{{sleep}}</div>
+            <div class="stages">{{deep}}{{rem}}{{light}}<span>效率 <b>{{efficiency}}</b></span></div>
+          </div>
+          <div class="history">
+            <div class="row caption"><span>近 14 晚主睡眠</span>{{sleep_ref}}</div>
+            {{sleep_bars}}
+          </div>
+        </div>
+      </section>
+      <section class="surface scoring">
+        <h2><button data-open="scores">{{icon_scores}}Oura 评分 {{icon_next}}</button></h2>
+        <div class="rings">{{rings}}</div>
+        <div class="links">
+          <button data-open="scores">{{icon_trend}}历史评分{{icon_next}}</button>
+          <button data-open="exp">{{icon_pulse}}行为实验{{icon_next}}</button>
+        </div>
+      </section>
+      <section class="surface recovery mint">
+        <div class="row">
+          <h2>{{icon_pulse}}今日恢复</h2>
+          <span class="caption">近 14 天 · 较基线</span>
+        </div>
+        <div class="metrics">{{metrics}}</div>
+      </section>
+      <section class="surface activity gold">
+        <div class="row">
+          <h2><button data-open="activity">{{icon_walk}}昨日活动 {{icon_next}}</button></h2>
+          <span class="caption">{{yesterday}}</span>
+        </div>
+        <div class="activity-body" data-open="activity">
+          <div class="step-total"><b>{{steps}}</b><span class="diff">{{steps_change}}</span></div>
+          <div class="step-trend"><div class="row caption"><span>近 7 天步数</span>{{steps_ref}}</div>{{steps_bars}}</div>
+          <div class="secondary">
+            <span>活动消耗<b>{{kcal}}</b></span>
+            <span>中高强度活动<b>{{movement}}</b></span>
+          </div>
+        </div>
+      </section>
+      <section class="surface heat lilac">
+        <div class="row">
+          <h2>{{icon_calendar}}评分日历</h2>
+          <div class="month-nav"><button id="prev" aria-label="上个月">{{icon_next}}</button><b id="month"></b><button id="next" aria-label="下个月">{{icon_next}}</button></div>
+        </div>
+        <div class="seg" id="categories" role="group" aria-label="日历评分">
+          <button data-key="sleep_score" aria-pressed="true">睡眠</button>
+          <button data-key="readiness" aria-pressed="false">准备度</button>
+          <button data-key="activity_score" aria-pressed="false">活动</button>
+        </div>
+        <div id="dates" role="group" aria-label="逐日评分"></div>
+        <div class="row cal-foot">
+          <p id="picked" aria-live="polite"></p>
+          <div class="levels" aria-label="颜色由浅至深，评分由低至高">低 <i></i><i></i><i></i><i></i><i></i> 高</div>
+        </div>
+      </section>
+    </div>
+    <footer class="row">
+      <p>基线取各项此前 28 天的个人中位数。体温偏差采用 Oura 基线，虚线为 0 °C。</p>
+      <span id="gen"></span>
+    </footer>
+  </main>
+</div>
+<div class="overlay" id="overlay" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-title" aria-describedby="sh-sub">
+    <div class="sheet-h">
+      <div class="l"><h2 id="sh-title"></h2><div id="sh-sub"></div></div>
+      <div class="seg" id="range" role="group" aria-label="时间范围"></div>
+      <button id="back" class="back" title="关闭详情 (Esc)" aria-label="关闭详情">{{icon_close}}</button>
+    </div>
+    <div class="sheet-b" id="sh-body" tabindex="0"></div>
+  </div>
+</div>
+<script>
+const DATA = /*__DATA__*/null;
+const RANGES = [["30 天", 30], ["90 天", 90], ["180 天", 180], ["1 年", 365], ["全部", 0]];
+let range = 90, current = null;
+const charts = {};
+const root = document.documentElement;
+const css = n => getComputedStyle(root).getPropertyValue(n).trim();
+const S = DATA ? DATA.series : null;
+function esc(value) {
+  const node = document.createElement("span");
+  node.textContent = value;
+  return node.innerHTML;
+}
+const MONO = css("--sans");
+(function () {
+  let t = null; try { t = localStorage.getItem("oura-theme"); } catch (e) {}
+  root.dataset.theme = t === "dark" ? "dark" : "light";
+})();
+
+/* ---------- helpers ---------- */
+function sliceIdx() { const n = S.days.length; return range && n > range ? n - range : 0; }
+function sl(key) { return S[key].slice(sliceIdx()); }
+const tail = (key, count) => S[key].slice(-count);
+const num = v => typeof v === "number";
+function roll(arr, w = 7) {
+  return arr.map((_, i) => { const xs = arr.slice(Math.max(0, i - w + 1), i + 1).filter(num);
+    return xs.length >= Math.min(3, w) ? xs.reduce((a, b) => a + b, 0) / xs.length : null; });
+}
+function avg(arr) { const xs = arr.filter(num); return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null; }
+function sd(arr) { const xs = arr.filter(num); if (xs.length < 3) return null; const m = avg(xs); return Math.sqrt(xs.reduce((a, b) => a + (b - m) ** 2, 0) / xs.length); }
+function last(arr) { return arr[arr.length-1] ?? null; }
+function clock(h) { if (!num(h)) return "—"; const t=(Math.round((h+18)*60)%1440+1440)%1440; return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0"); }
+const f = (v, d = 0) => v == null ? "—" : Number(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+const alpha = (hex, a) => { const n = parseInt(hex.replace("#", ""), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; };
+function tooltip(extra = {}) {
+  return Object.assign({ backgroundColor: css("--tip"), titleColor: css("--ink"), bodyColor: css("--ink-2"), footerColor: css("--muted"),
+    borderColor: css("--line-2"), borderWidth: 1, padding: 10, cornerRadius: 6, boxWidth: 8, boxHeight: 8, boxPadding: 4, usePointStyle: true,
+    titleFont: { family: MONO, size: 11, weight: "500" }, bodyFont: { family: MONO, size: 11 }, footerFont: { family: MONO, size: 10.5 } }, extra);
+}
+function opts({ y = {}, x = {}, tip = {}, plugins = {} } = {}) {
+  const muted = css("--muted");
+  return {
+    responsive: true, maintainAspectRatio: false, animation: matchMedia("(prefers-reduced-motion: reduce)").matches ? false : { duration: 350 },
+    interaction: { mode: "index", intersect: false },
+    plugins: Object.assign({ legend: { display: false }, tooltip: tooltip(tip) }, plugins),
+    scales: {
+      x: Object.assign({ ticks: { color: muted, maxTicksLimit: innerWidth < 600 ? 3 : 7, maxRotation: 0, font: { family: MONO, size: 12 } },
+        grid: { display: false }, border: { color: css("--axis") } }, x),
+      y: Object.assign({ ticks: { color: muted, maxTicksLimit: 5, padding: 6, font: { family: MONO, size: 12 } },
+        grid: { color: css("--grid"), drawTicks: false }, border: { display: false } }, y)
+    }
+  };
+}
+function mk(id, cfg) {
+  const el = document.getElementById(id);
+  if (!el || typeof Chart === "undefined") return;
+  if (charts[id]) charts[id].destroy();
+  if (!cfg.data.datasets.some(series => series.data.some(v => v != null))) {
+    const msg = document.createElement("p");
+    msg.className = "absent";
+    msg.textContent = "该时段暂无记录";
+    el.parentElement.classList.add("unavailable");
+    el.replaceWith(msg);
+    return;
+  }
+  charts[id] = new Chart(el, cfg);
+}
+function killCharts() { Object.keys(charts).forEach(k => { charts[k].destroy(); delete charts[k]; }); }
+function trend(id, key, unit, digits = 0, color) {
+  const c = color || css("--accent"); const raw = Array.isArray(key) ? key : sl(key);
+  mk(id, { type: "line", data: { labels: sl("days"), datasets: [
+    { label: "当日", data: raw, showLine: false, pointRadius: 2.2, pointHoverRadius: 4, pointBackgroundColor: alpha(c, 0.5), pointBorderWidth: 0 },
+    { label: "7 天均值", data: roll(raw), borderColor: c, borderWidth: 1.9, pointRadius: 0, pointHoverRadius: 4,
+      pointHoverBackgroundColor: c, pointHoverBorderColor: css("--surface"), pointHoverBorderWidth: 2,
+      tension: 0, spanGaps: false, fill: false }
+  ]}, options: opts({ y: { grace: "8%", ...(key === "steps" || key === "mvpa_min" ? {min:0} : {}) }, tip: { callbacks: { label: c2 => ` ${c2.dataset.label}  ${f(c2.raw, digits)} ${unit}` } } }) });
+}
+
+/* ---------- energy model + pixel d ---------- */
+// score = 50% readiness + 30% sleep score + 20% HRV vs personal 28-day baseline (renormalised if a part is missing)
+// bands follow Oura's own: >=85 high, 70–84 mid, <70 low
+function median(xs) { const a = xs.slice().sort((x, y) => x - y); const n = a.length; return n ? (n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2) : null; }
+function energyAt(i) {
+  const num = v => typeof v === "number" ? v : null;
+  const r = num(S.readiness[i]), sl_ = num(S.sleep_score[i]), hv = num(S.hrv[i]);
+  let hrvC = null;
+  if (hv != null) {
+    const base = S.hrv.slice(Math.max(0, i - 28), i).filter(v => typeof v === "number");
+    if (base.length >= 7) { const m = median(base), s = sd(base) || 1; hrvC = Math.max(0, Math.min(100, 75 + 12 * (hv - m) / s)); }
+  }
+  const parts = [["准备度", r, .5], ["睡眠分", sl_, .3], ["HRV 相对基线", hrvC, .2]];
+  const have = parts.filter(p => p[1] != null);
+  if (!have.length) return null;
+  const w = have.reduce((a, p) => a + p[2], 0);
+  const score = have.reduce((a, p) => a + p[1] * p[2], 0) / w;
+  return { score, state: score >= 85 ? "h" : score >= 70 ? "m" : "l", parts };
+}
+/* ---------- detail views ---------- */
+function completeNights() {
+  const deep = sl("deep_h"), rem = sl("rem_h"), light = sl("light_h");
+  return sl("sleep_h").map((total,i) => [total, deep[i], rem[i], light[i]].every(num));
+}
+const stat = (l, v) => `<div><span>${l}</span><b class="mono">${String(v).startsWith("—") ? "—" : v}</b></div>`;
+const statsRow = arr => `<div class="stats">${arr.map(([l, v]) => stat(l, v)).join("")}</div>`;
+const cbox = (id, title = "", legend = "") => `<div class="cbox">${title ? `<h3>${title}</h3>` : ""}${legend}<div class="cv"><canvas id="${id}" role="img" aria-label="${esc(title || DETAILS[current].title)}，${sl("days")[0]} 至 ${last(sl("days"))}"></canvas></div></div>`;
+const lg = items => `<div class="legend" style="margin-bottom:8px">${items.map(([c, t]) => `<span><i style="background:var(${c})"></i>${t}</span>`).join("")}</div>`;
+
+const DETAILS = {
+  energy: { title: "精力指数 · 当日估算", sub: "准备度 50% · 睡眠分 30% · HRV 相对 28 天基线 20%", body() {
+      const en = S.days.map((_, k) => energyAt(k)).slice(sliceIdx()), sc = en.map(e => e ? e.score : null);
+      return statsRow([["最近", f(last(sc))], ["区间均值", f(avg(sc))], ["高精力天数", en.filter(e => e && e.state === "h").length], ["低精力天数", en.filter(e => e && e.state === "l").length]])
+        + `<div class="charts">${cbox("d-energy")}</div><p class="note">≥ 85 为高、70–84 为中、&lt; 70 为低，为本机估算分档。HRV 分项把当天 HRV 与前 28 天中位数比较：持平约 75 分，每高/低一个标准差 ±12 分。缺失的分项会按剩余权重重新归一。</p>`; },
+    draw() {
+      const en = S.days.map((_, k) => energyAt(k)).slice(sliceIdx()), sc = en.map(e => e ? e.score : null);
+      const col = en.map(e => e ? css(e.state === "h" ? "--st-high" : e.state === "m" ? "--st-mid" : "--st-low") : "transparent");
+      mk("d-energy", { type: "bar", data: { labels: sl("days"), datasets: [{ label: "精力指数", data: sc, backgroundColor: col.map(c => c === "transparent" ? c : alpha(c, .85)), borderRadius: 2, barPercentage: .75 }] },
+        options: opts({ y: { min: 0, max: 100 }, tip: { callbacks: { label: c => ` 精力指数  ${f(c.raw)}` } } }) }); } },
+  sleep: { title: "睡眠", sub: "深睡 / REM / 浅睡（小时），日期记在醒来那天", body() {
+      const t = sl("sleep_h"), dp = avg(sl("deep_h")), tt = avg(t);
+      const complete = completeNights();
+      const legend = complete.some(Boolean) ? [["--st-deep", "深睡"], ["--st-rem", "REM"], ["--st-light", "浅睡"]] : [];
+      if (t.some((v,i) => num(v) && !complete[i])) legend.push(["--muted", "仅总时长（分期不全）"]);
+      return statsRow([["平均睡眠", f(tt, 2) + " h"], ["深睡占比", tt && dp != null ? f(dp / tt * 100) + "%" : "—"], ["平均效率", f(avg(sl("efficiency"))) + "%"], ["不足 7 小时", t.filter(v => num(v) && v < 7).length + " 晚"]])
+        + `<div class="charts">${cbox("d-sleep", "", lg(legend))}</div>`; },
+    draw() {
+      const complete = completeNights();
+      const bar = (label, key, c) => ({ label, data: sl(key).map((v,i) => complete[i] === (key !== "sleep_h") ? v : null), backgroundColor: css(c), borderColor: css("--surface"), borderWidth: { top: 1.5 }, borderRadius: 2, borderSkipped: "bottom", barPercentage: .82, categoryPercentage: .9 });
+      mk("d-sleep", { type: "bar", data: { labels: sl("days"), datasets: [bar("深睡", "deep_h", "--st-deep"), bar("REM", "rem_h", "--st-rem"), bar("浅睡", "light_h", "--st-light"), bar("仅总时长", "sleep_h", "--muted")] },
+        options: opts({ x: { stacked: true }, y: { stacked: true, ticks: { color: css("--muted"), maxTicksLimit: 5, padding: 6, font: { family: MONO, size: 12 }, callback: v => v + "h" } },
+          tip: { callbacks: { label: c => ` ${c.dataset.label}  ${f(c.raw, 2)} h`, footer: it => { const i = it[0].dataIndex, eff = sl("efficiency")[i]; return `总计 ${f(sl("sleep_h")[i], 2)} h` + (num(eff) ? ` · 效率 ${f(eff)}%` : ""); } } } }) }); } },
+  clock: { title: "作息节律", sub: "每晚的卧床区间：上床 → 起床", body() {
+      const b = sl("bed_clock"), w = sl("wake_clock");
+      return statsRow([["平均上床", clock(avg(b))], ["平均起床", clock(avg(w))], ["上床波动", sd(b) == null ? "—" : "±" + f(sd(b) * 60) + " min"], ["起床波动", sd(w) == null ? "—" : "±" + f(sd(w) * 60) + " min"]])
+        + `<div class="charts">${cbox("d-clock")}</div><p class="note">按北京时间展示上床与起床的时刻。</p>`; },
+    draw() {
+      const b = sl("bed_clock"), w = sl("wake_clock"), bv = b.filter(num), wv = w.filter(num), a = css("--accent");
+      mk("d-clock", { type: "bar", data: { labels: sl("days"), datasets: [{ label: "卧床", data: b.map((x, i) => num(x) && num(w[i]) ? [x, w[i]] : null), backgroundColor: alpha(a, .75), hoverBackgroundColor: a, borderRadius: 2, barPercentage: .55 }] },
+        options: opts({ y: { reverse: true, min: Math.floor(Math.min(...bv, 6) - .5), max: Math.ceil(Math.max(...wv, 12) + .5), ticks: { color: css("--muted"), padding: 6, font: { family: MONO, size: 10 }, callback: v => clock(v), stepSize: 2 } },
+          tip: { callbacks: { label: c => c.raw ? ` ${clock(c.raw[0])} → ${clock(c.raw[1])}` : "" } } }) }); } },
+  hrv: { title: "夜间 HRV", sub: "点为夜间平均 HRV，线为 7 天均值 · ms", body: () => metricBody("hrv", "ms", "显示主睡眠期间的平均 HRV，缺测日期留空。"), draw: () => trend("d-main", "hrv", "ms", 0, css("--mint")) },
+  rhr: { title: "静息心率", sub: "点为每晚最低心率，线为 7 天均值 · bpm", body: () => metricBody("rhr", "bpm", "取当晚主睡眠的最低心率。"), draw: () => trend("d-main", "rhr", "bpm", 0, css("--coral")) },
+  temp: { title: "体温偏差", sub: "相对个人基线 · °C", body() {
+      const t = sl("temp_dev");
+      return statsRow([["最近一晚", (last(t) > 0 ? "+" : "") + f(last(t), 2) + "°"], ["区间最高", f(t.some(num) ? Math.max(...t.filter(num)) : null, 2) + "°"], ["区间最低", f(t.some(num) ? Math.min(...t.filter(num)) : null, 2) + "°"], ["> +0.5 的天数", t.filter(v => v >= .5).length]])
+        + `<div class="charts">${cbox("d-temp")}</div><p class="note">温度偏差取自 Oura 的当日准备度记录。</p>`; },
+    draw() {
+      const t = sl("temp_dev");
+      mk("d-temp", { type: "bar", data: { labels: sl("days"), datasets: [{ label: "体温偏差", data: t, backgroundColor: t.map(v => num(v) ? alpha(css(v >= 0 ? "--div-pos" : "--div-neg"), .85) : "transparent"), borderRadius: 1.5, barPercentage: .7 }] },
+        options: opts({ tip: { callbacks: { label: c => ` ${c.raw > 0 ? "+" : ""}${f(c.raw, 2)} °C` } } }) }); } },
+  activity: { title: "活动", sub: "中高强度活动分钟数与步数，点为当日值，线为 7 天均值", body() {
+      const wk = sl("workout_min").filter(v => num(v) && v > 0);
+      return statsRow([["中高强度 · 日均", f(avg(sl("mvpa_min"))) + " min"], ["步数 · 日均", f(avg(sl("steps")))], ["训练天数", wk.length || "—"], ["训练总时长", wk.length ? f(wk.reduce((a, b) => a + b, 0)) + " min" : "—"]])
+        + `<div class="charts" style="grid-template-columns:1fr 1fr">${cbox("d-mvpa", "中高强度活动 · 分钟")}${cbox("d-steps", "步数")}</div><p class="note">默认仅读取每日活动汇总，未授权训练明细时显示横线。</p>`; },
+    draw() { trend("d-mvpa", "mvpa_min", "min", 0, css("--gold")); trend("d-steps", "steps", "步", 0, css("--gold")); } },
+  scores: { title: "Oura 评分", sub: "7 天滚动均值", body() {
+      return statsRow([["准备度 · 7 天", f(avg(tail("readiness", 7)))], ["睡眠分 · 7 天", f(avg(tail("sleep_score", 7)))], ["活动分 · 7 天", f(avg(tail("activity_score", 7)))], ["区间准备度", f(avg(sl("readiness")))]])
+        + `<div class="charts">${cbox("d-scores", "", lg([["--s1", "准备度"], ["--s2", "睡眠"], ["--s3", "活动"]]))}</div>`; },
+    draw() {
+      const line = (label, key, c) => ({ label, data: roll(sl(key)), borderColor: css(c), borderWidth: 1.9, pointRadius: 0, pointHoverRadius: 4, pointHoverBackgroundColor: css(c), pointHoverBorderColor: css("--surface"), pointHoverBorderWidth: 2, tension: 0, spanGaps: false, borderDash: key === "sleep_score" ? [7, 4] : key === "activity_score" ? [2, 4] : [] });
+      mk("d-scores", { type: "line", data: { labels: sl("days"), datasets: [line("准备度", "readiness", "--s1"), line("睡眠", "sleep_score", "--s2"), line("活动", "activity_score", "--s3")] },
+        options: opts({ y: { grace: "5%" }, tip: { callbacks: { label: c => ` ${c.dataset.label}  ${f(c.raw)}` } } }) }); } },
+  exp: { title: "行为实验", sub: "近 180 天 · 做了某件事的日子 vs 没做的日子", noRange: true, body() {
+      const E = DATA.experiments || [], nSig = E.filter(r => r.verdict !== "不确定").length;
+      const row = r => { const cls = r.verdict.includes("有利") ? "good" : r.verdict.includes("不利") ? "bad" : "na";
+        return `<tr><td>${esc(r.factor)}</td><td>${r.outcome}</td><td class="num">${r.diff > 0 ? "+" : ""}${f(r.diff, 2)}</td><td class="num">[${f(r.ci[0], 2)}, ${f(r.ci[1], 2)}]</td><td class="num">${r.p < 0.01 ? "<0.01" : f(r.p, 2)}</td><td class="num">${r.n_yes}/${r.n_no}</td><td><span class="pill ${cls}">${r.verdict}</span></td></tr>`; };
+      const head = `<thead><tr><th>因素</th><th>结果指标</th><th class="num">差值</th><th class="num">95% CI</th><th class="num">p</th><th class="num">n 有/无</th><th>判断</th></tr></thead>`;
+      if (!E.length) return `<p class="note">数据还不够。可用的睡眠和活动记录增多后会显示对比。</p>`;
+      return `<div class="tbl" role="region" tabindex="0" aria-label="数据表，可横向滚动">${nSig ? `<table>${head}<tbody>${E.filter(r => r.verdict !== "不确定").map(row).join("")}</tbody></table>` : '<p class="note">暂时没有发现明显影响。</p>'}
+        ${E.length > nSig ? `<details><summary>其余 ${E.length - nSig} 项（无明显差异）</summary><table>${head}<tbody>${E.filter(r => r.verdict === "不确定").map(row).join("")}</tbody></table></details>` : ""}</div>
+        <p class="note">共 ${E.length} 项对比，按 5% 水平约 ${Math.round(E.length * .05)} 项可能出于巧合，因此只有 p &lt; 0.01 标为「较明确」。相关性不代表因果关系。</p>`; },
+    draw() {} },
+  data: { title: "原始数据", sub: "每日明细按日期倒序排列，左右滚动查看全部指标", body() {
+      const days = sl("days"), b = sl("bed_clock"), w = sl("wake_clock");
+      return `<div class="tbl" role="region" tabindex="0" aria-label="数据表，可横向滚动"><table><thead><tr><th>日期</th><th class="num">睡眠 (h)</th><th class="num">深睡</th><th class="num">REM</th><th class="num">效率</th><th class="num">上床</th><th class="num">起床</th><th class="num">HRV</th><th class="num">心率</th><th class="num">体温Δ</th><th class="num">准备度</th><th class="num">步数</th><th>训练</th><th>标签</th></tr></thead><tbody>${
+        days.map((d, i) => `<tr><td class="mono">${d}</td><td class="num">${f(sl("sleep_h")[i], 1)}</td><td class="num">${f(sl("deep_h")[i], 1)}</td><td class="num">${f(sl("rem_h")[i], 1)}</td><td class="num">${f(sl("efficiency")[i])}</td><td class="num">${clock(b[i])}</td><td class="num">${clock(w[i])}</td><td class="num">${f(sl("hrv")[i])}</td><td class="num">${f(sl("rhr")[i])}</td><td class="num">${f(sl("temp_dev")[i], 2)}</td><td class="num">${f(sl("readiness")[i])}</td><td class="num">${f(sl("steps")[i])}</td><td>${esc(sl("workouts")[i] || "")}</td><td>${esc((sl("tags")[i] || []).join("、"))}</td></tr>`).reverse().join("")}</tbody></table></div>`; },
+    draw() {} }
+};
+function metricBody(k, unit, note) {
+  const v = sl(k), vs = v.filter(num);
+  return statsRow([["最近", f(last(v)) + " " + unit], ["7 天均值", f(avg(tail(k, 7))) + " " + unit], ["28 天均值", f(avg(tail(k, 28))) + " " + unit], ["区间范围", vs.length ? `${f(Math.min(...vs))}–${f(Math.max(...vs))}` : "—"]])
+    + `<div class="charts">${cbox("d-main")}</div><p class="note">${note}</p>`;
+}
+
+/* ---------- open / close ---------- */
+const overlay = document.getElementById("overlay"), rangeEl = document.getElementById("range");
+function drawRange() { rangeEl.innerHTML = RANGES.map(([l, v]) => `<button data-v="${v}" aria-pressed="${v === range}">${l}</button>`).join(""); }
+function showDetail(id) {
+  const D = DETAILS[id]; if (!Object.hasOwn(DETAILS,id) || !S || !S.days.length) return;
+  const changingRange = current === id && rangeEl.contains(document.activeElement);
+  if (!current) openerNode = document.activeElement;
+  document.querySelector(".app").inert = true;
+  current = id; killCharts();
+  overlay.querySelector(".sheet").dataset.detail = id;
+  document.getElementById("sh-title").textContent = D.title;
+  document.getElementById("sh-sub").textContent = D.sub;
+  rangeEl.hidden = Boolean(D.noRange); drawRange();
+  document.getElementById("sh-body").innerHTML = D.body();
+  overlay.classList.add("open"); overlay.setAttribute("aria-hidden", "false");
+  requestAnimationFrame(() => { if (current === id) D.draw(); });
+  const target = changingRange ? rangeEl.querySelector('[aria-pressed="true"]') : document.getElementById("back");
+  target.focus({ preventScroll: true });
+}
+let openerNode;
+function hideDetail() {
+  current = null; killCharts(); overlay.classList.remove("open"); overlay.setAttribute("aria-hidden", "true");
+  document.querySelector(".app").inert = false;
+  if (openerNode) openerNode.focus({preventScroll:true});
+  openerNode = null;
+}
+function route() { const id = location.hash.slice(1); if (Object.hasOwn(DETAILS,id)) showDetail(id); else hideDetail(); }
+document.addEventListener("click", e => { const t = e.target.closest("[data-open]"); if (t) location.hash = t.dataset.open; });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && current) { e.preventDefault(); location.hash = ""; }
+  if (e.key === "Tab" && current) {
+    const stops = [...overlay.querySelectorAll("button,[tabindex='0'],summary")].filter(n=>n.getClientRects().length);
+    const first = stops[0], end = stops[stops.length-1];
+    if (e.shiftKey && document.activeElement===first) { e.preventDefault(); end.focus(); }
+    else if (!e.shiftKey && document.activeElement===end) { e.preventDefault(); first.focus(); }
+  }
+  const t = e.target.closest && e.target.closest("[data-open]"); if (t && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); location.hash = t.dataset.open; }
+});
+overlay.addEventListener("click", e => { if (e.target === overlay) location.hash = ""; });
+document.getElementById("back").addEventListener("click", () => { location.hash = ""; });
+rangeEl.addEventListener("click", e => { const b = e.target.closest("button"); if (!b || !current) return; range = +b.dataset.v; showDetail(current); });
+window.addEventListener("hashchange", route);
+/* Month navigation uses UTC arithmetic on date-only keys, independent of browser time zone. */
+const byId = id => document.getElementById(id);
+const categories = {sleep_score:["睡眠", "lilac"], readiness:["准备度", "mint"], activity_score:["活动", "gold"]};
+const dates = byId("dates");
+let key = "sleep_score", selected = last(S.days);
+function pickDate(day) {
+  selected = day;
+  const value = S[key][S.days.indexOf(day)];
+  dates.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.day === day)));
+  byId("picked").innerHTML = day.slice(5).replace("-", "/") + " " + categories[key][0] + "<b>" +
+    (num(value) ? f(value) + "<small>分</small>" : "暂无记录") + "</b>";
+}
+function calendar() {
+  const [year, month] = selected.split("-").map(Number);
+  const first = new Date(Date.UTC(year,month-1,1)), count = new Date(Date.UTC(year,month,0)).getUTCDate();
+  const prefix = selected.slice(0,7);
+  byId("month").textContent = year+"年"+month+"月";
+  byId("prev").disabled = prefix <= S.days[0].slice(0,7);
+  byId("next").disabled = prefix >= last(S.days).slice(0,7);
+  document.querySelector(".heat").className = "surface heat " + categories[key][1];
+  byId("categories").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.key === key)));
+  dates.innerHTML = [..."一二三四五六日"].map(d=>"<span>"+d+"</span>").join("") +
+    "<span></span>".repeat((first.getUTCDay()+6)%7);
+  for (let d=1; d<=count; d++) {
+    const day = prefix+"-"+String(d).padStart(2,"0"), i=S.days.indexOf(day), v=S[key][i];
+    const b = document.createElement("button");
+    b.textContent=d; b.dataset.day=day; b.disabled=i<0;
+    b.title = day + " " + categories[key][0] + (num(v) ? " "+f(v)+" 分" : "暂无记录");
+    b.setAttribute("aria-label", b.title);
+    if (day===last(S.days)) b.setAttribute("aria-current","date");
+    if (num(v)) {
+      const level = v>=90 ? 4 : v>=85 ? 3 : v>=75 ? 2 : v>=60 ? 1 : 0;
+      b.dataset.score=v;
+      b.style.setProperty("--shade", ["12%","24%","36%","88%","100%"][level]);
+      if (level>=3) b.classList.add("strong");
+    }
+    dates.appendChild(b);
+  }
+  pickDate(selected);
+}
+function shiftMonth(step) {
+  const [y,m,d]=selected.split("-").map(Number);
+  const lastDay = new Date(Date.UTC(y,m+step,0)).getUTCDate();
+  const day = new Date(Date.UTC(y,m-1+step,Math.min(d,lastDay))).toISOString().slice(0,10);
+  selected = day < S.days[0] ? S.days[0] : day > last(S.days) ? last(S.days) : day;
+  calendar();
+}
+byId("prev").onclick=()=>shiftMonth(-1);
+byId("next").onclick=()=>shiftMonth(1);
+dates.addEventListener("click", e=>{ if (e.target.dataset.day) pickDate(e.target.dataset.day); });
+byId("categories").addEventListener("click", e=>{
+  if (e.target.dataset.key) { key=e.target.dataset.key; calendar(); }
+});
+byId("gen").textContent = "北京时间 " + DATA.generated.slice(11) + " 生成";
+function updateThemeLabel() {
+  const button = byId("theme");
+  button.title = root.dataset.theme==="dark" ? "切换浅色外观" : "切换深色外观";
+  button.setAttribute("aria-label", button.title);
+}
+updateThemeLabel();
+byId("theme").addEventListener("click", () => {
+  root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+  updateThemeLabel();
+  try { localStorage.setItem("oura-theme", root.dataset.theme); } catch (e) {}
+  if (current) showDetail(current);
+});
+if (typeof Chart === "undefined") document.querySelector("header").insertAdjacentHTML("afterend", '<div class="banner">本地图表库加载失败。卡片和表格仍可用，详情页的图表不会显示。</div>');
+else Chart.defaults.font.family = css("--sans");
+if (S.days.length) { calendar(); route(); }
+else {
+  byId("board").innerHTML = '<p class="empty">暂无记录，请打开 Oura App 同步戒指后再更新看板。</p>';
+  document.querySelector('[data-open="data"]').disabled = true;
+}
+</script>
+</body>
+</html>
