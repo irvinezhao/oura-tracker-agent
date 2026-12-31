@@ -68,8 +68,8 @@ A live sync requests sleep sessions, Sleep Scores, Readiness, and daily activity
 - **Delivery is optional.** The project installs no scheduled jobs and sends no messages by default. If you automate delivery, send only a newly generated daily report to a private destination after checking the exit code and date. Automation platforms, AI services, and notification previews may expose report contents. See [delivery checks and exit codes in Chinese](LOCAL.md#可选的自动推送).
 - **To stop using the app**, disable any scheduled jobs you set up and revoke access in Oura. Project copies under the same macOS account share a [Keychain entry](LOCAL.md#授权与本地存储). Remove it once no other copy needs it. Revoking access leaves local data, reports, settings, backups, and previously sent messages in place. Delete those separately.
 
-## Credits and licenses
+## License and dependencies
 
-This independently maintained project builds on [a snapshot of HerbigD/oura-tracker](https://github.com/HerbigD/oura-tracker/tree/c5e2583a6d2eed4d453941ad369da47d05377239) and retains the original [MIT license and copyright notice](LICENSE). This version adds Chinese daily reports, the Mac dashboard, Keychain integration, a sync that requests only selected fields, and an isolated demo. The project has no affiliation with Oura or Apple.
+This project is licensed under the [MIT License](LICENSE) and is not affiliated with Oura or Apple.
 
 The bundled [Chart.js 4.4.4](vendor/chart.umd.js) uses the [MIT license](vendor/LICENSE.md) and includes the MIT notice for `@kurkle/color` 0.3.2. The dashboard generator verifies the library's SHA-256 checksum before embedding it in the HTML, so charts work offline.

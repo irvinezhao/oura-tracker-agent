@@ -66,8 +66,8 @@ python3 daily_report.py && open reports/daily.html reports/dashboard.html
 - **推送需另行配置。** 项目不安装定时任务，也不自动发送消息。若另配自动化，仅在本轮成功并核对日期后向私人接收位置发送新日报。平台、模型服务和通知预览都可能接触内容。详见[推送条件和退出码](LOCAL.md#可选的自动推送)。
 - **停用时分别撤权和删除。** 先停用自行配置的任务，在 Oura 撤销应用授权。确认同一 macOS 用户下的其他副本不再使用后，移除[项目专用钥匙串条目](LOCAL.md#授权与本地存储)。本机数据、报告、配置、备份和已发消息需另行清理，撤销授权不会将它们删除。
 
-## 来源与许可
+## 许可与依赖
 
-本项目基于 [HerbigD/oura-tracker 的源码快照](https://github.com/HerbigD/oura-tracker/tree/c5e2583a6d2eed4d453941ad369da47d05377239) 独立维护，保留原作的 [MIT 许可与版权声明](LICENSE)。本版提供中文日报、Mac 看板、钥匙串授权、按字段同步和隔离演示。项目与 Oura、Apple 无隶属关系。
+本项目采用 [MIT 许可](LICENSE)，与 Oura 和 Apple 无隶属关系。
 
 [Chart.js 4.4.4](vendor/chart.umd.js) 采用 [MIT 许可](vendor/LICENSE.md)，文件内保留了 `@kurkle/color` 0.3.2 的 MIT 声明。生成看板时校验图表库的 SHA-256，再内嵌到 HTML，离线查看无需加载外部脚本。
