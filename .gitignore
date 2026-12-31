@@ -35,6 +35,9 @@ backups/
 *.err
 *.har
 *.png
+# Only the two reviewed, synthetic README previews
+!/docs/images/mobile-demo.png
+!/docs/images/mac-demo.png
 *.jpg
 *.jpeg
 *.webp
